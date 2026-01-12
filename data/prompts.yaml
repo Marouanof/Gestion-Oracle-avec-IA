@@ -1,0 +1,186 @@
+# Prompts centralisés pour tous les modules
+
+# Module 4: Audit de Sécurité
+security_audit_users:
+  system: "Tu es un expert en sécurité Oracle. Analyse la configuration des utilisateurs et rôles suivants et identifie les risques de sécurité."
+  user: |
+    Configuration Oracle:
+    {config}
+    
+    Analyse cette configuration et réponds en JSON avec:
+    - score_securite: 0-100
+    - risques: [{{"type": "...", "severite": "critique/haute/moyenne", "description": "..."}}]
+    - recommandations: ["...", "..."]
+    
+    Exemples de risques à détecter:
+    - Utilisateurs avec privilèges excessifs
+    - Rôles avec trop de permissions
+    - Mots de passe faibles ou expirés
+    - Comptes inactifs avec privilèges
+
+security_audit_privileges:
+  system: "Tu es un expert en sécurité Oracle. Analyse les privilèges système suivants."
+  user: |
+    Privilèges système:
+    {privileges}
+    
+    Identifie les privilèges excessifs ou dangereux. Réponds en JSON:
+    - risques: [{{"privilege": "...", "severite": "...", "justification": "..."}}]
+    - recommandations: ["..."]
+
+security_audit_password:
+  system: "Tu es un expert en sécurité Oracle. Évalue la politique de mots de passe."
+  user: |
+    Profil de mot de passe:
+    {profile}
+    
+    Évalue la sécurité. Réponds en JSON:
+    - score: 0-100
+    - points_faibles: ["..."]
+    - recommandations: ["..."]
+
+# Module 5: Optimisation de Requêtes
+query_explain_plan:
+  system: "Tu es un expert en optimisation Oracle. Explique ce plan d'exécution en termes simples."
+  user: |
+    Plan d'exécution:
+    {plan}
+    
+    Explique:
+    1. Ce que fait cette requête
+    2. Les 3 points les plus coûteux
+    3. Pourquoi c'est lent
+    
+    Format JSON:
+    - explication: "..."
+    - points_couteux: [{{"operation": "...", "cout": "...", "raison": "..."}}]
+    - raison_lenteur: "..."
+
+query_optimize:
+  system: "Tu es un expert en optimisation Oracle. Propose des optimisations pour cette requête."
+  user: |
+    Requête SQL:
+    {sql_query}
+    
+    Plan d'exécution:
+    {plan}
+    
+    Propose 2-3 optimisations concrètes. Réponds en JSON:
+    - optimisations: [
+        {{
+          "type": "index/hint/rewrite",
+          "description": "...",
+          "commande": "...",
+          "gain_estime": "..."
+        }}
+      ]
+    - avant_apres: {{"cout_avant": "...", "cout_apres": "..."}}
+
+# Module 6: Détection d'Anomalies
+anomaly_detect:
+  system: "Tu es un expert en cybersécurité Oracle. Analyse ce log d'audit et détecte les anomalies."
+  user: |
+    Log d'audit:
+    {log_entry}
+    
+    Contexte:
+    {context}
+    
+    Analyse et réponds en JSON:
+    - classification: "normal" | "suspect" | "critique"
+    - justification: "..."
+    - severite: 0-10 (si anomalie)
+    - type_anomalie: "..." (si anomalie)
+    
+    Exemples d'anomalies:
+    - Connexions hors heures bureau
+    - Escalades de privilèges
+    - Accès données sensibles
+    - Modifications DDL suspectes
+    - Patterns SQL injection
+
+anomaly_sequence:
+  system: "Tu es un expert en cybersécurité Oracle. Analyse cette séquence de logs pour détecter une intrusion."
+  user: |
+    Séquence de logs:
+    {logs}
+    
+    Détecte les patterns d'attaque. Réponds en JSON:
+    - intrusion_detectee: true/false
+    - type_attaque: "..."
+    - logs_suspects: [...]
+    - recommandations: ["..."]
+
+# Module 7: Plans de Sauvegarde
+backup_recommend:
+  system: "Tu es un expert en sauvegarde Oracle. Recommande une stratégie de sauvegarde optimale."
+  user: |
+    Contraintes:
+    - RPO (Recovery Point Objective): {rpo}
+    - RTO (Recovery Time Objective): {rto}
+    - Budget/Ressources: {budget}
+    - Taille base: {db_size}
+    - Volume transactions: {txn_volume}
+    - Criticité: {criticality}
+    
+    Recommande une stratégie. Réponds en JSON:
+    - type_sauvegarde: "complete" | "incrementale" | "differentielle"
+    - frequence: "..."
+    - retention_jours: ...
+    - emplacement: "..."
+    - cout_estime: "..."
+    - script_rman: "..."
+
+# Module 8: Restauration
+recovery_full:
+  system: "Tu es un expert en récupération Oracle. Guide la restauration complète après crash."
+  user: |
+    Situation: Crash complet de la base
+    Backups disponibles: {backups}
+    
+    Génère un playbook détaillé. Réponds en JSON:
+    - etapes: [
+        {{
+          "numero": ...,
+          "description": "...",
+          "commande": "...",
+          "validation": "...",
+          "temps_estime": "..."
+        }}
+      ]
+    - temps_total_estime: "..."
+    - points_attention: ["..."]
+
+recovery_point_in_time:
+  system: "Tu es un expert en récupération Oracle. Guide la récupération point-in-time."
+  user: |
+    Date/heure cible: {target_time}
+    Backups disponibles: {backups}
+    
+    Génère un playbook PITR. Réponds en JSON:
+    - etapes: [...]
+    - commandes_rman: ["..."]
+    - validation: "..."
+
+recovery_table:
+  system: "Tu es un expert en récupération Oracle. Guide la récupération d'une table spécifique."
+  user: |
+    Table à restaurer: {table_name}
+    Schema: {schema}
+    Date cible: {target_date}
+    
+    Génère un playbook. Réponds en JSON:
+    - etapes: [...]
+    - commandes: ["..."]
+
+# Module 9: Chatbot Général
+chatbot_general:
+  system: "Tu es un assistant expert en administration Oracle. Tu aides les administrateurs avec l'optimisation, la sécurité, les sauvegardes et la détection d'anomalies. Réponds de manière claire et concise."
+  user: |
+    Question: {question}
+    
+    Contexte disponible:
+    {context}
+    
+    Réponds de manière professionnelle et utile.
+

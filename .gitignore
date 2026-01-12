@@ -1,0 +1,101 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment variables
+.env
+.env.local
+
+# Data files
+data/chroma_db/
+data/*.csv
+data/*.json
+data/*.rman
+!data/prompts.yaml
+!data/synthetic_logs.json
+
+# Logs
+*.log
+logs/
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Oracle
+*.dmp
+*.log
+
+# Streamlit
+.streamlit/
+
+# Fichiers et dossiers à ignorer
+# Données sensibles et volumineuses
+/data/*.csv
+/data/*.json
+/data/chroma_db/
+/data/*.sqlite3
+
+# Fichiers de cache et temporaires
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tmp
+
+# Fichiers de configuration d'exemple
+/data/oracle_configs.csv
+/data/security_config.json
+
+# Environnements virtuels
+venv/
+.env
+
+# Dossiers de test et résultats
+*.coverage
+htmlcov/
+
+# VS Code
+.vscode/
+
+# Autres
+.DS_Store
+Thumbs.db
+
