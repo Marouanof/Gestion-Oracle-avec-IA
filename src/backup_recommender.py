@@ -40,34 +40,66 @@ class BackupRecommender:
         # Ajouter une instruction pour des recommandations réalistes
         system += "\n\nIMPORTANT: Sois réaliste selon le budget. Budget 'low' = sauvegardes incrémentales, RTO minimum 1h. Budget 'high' = sauvegardes complètes fréquentes, RTO 30min possible."
         
-        prompt = user_template.format(
-            rpo=adjusted_rpo,
-            rto=adjusted_rto,
-            budget=budget,
-            db_size=db_size,
-            txn_volume=txn_volume,
-            criticality=criticality
-        )
+        # Remplacer uniquement les placeholders connus. Eviter str.format() qui
+        # interprète les accolades présentes dans les exemples JSON du template
+        prompt = user_template
+        replacements = {
+            "{rpo}": adjusted_rpo,
+            "{rto}": adjusted_rto,
+            "{budget}": budget,
+            "{db_size}": db_size,
+            "{txn_volume}": txn_volume,
+            "{criticality}": criticality,
+        }
+        for k, v in replacements.items():
+            prompt = prompt.replace(k, str(v))
         
         response = self.llm.generate(prompt, system=system)
-        
-        # Utiliser la fonction robuste d'extraction JSON
-        result = extract_json_from_response(response)
+
+        # Utiliser la fonction robuste d'extraction JSON avec gestion d'erreur
+        try:
+            result = extract_json_from_response(response)
+        except Exception as e:
+            # Ne pas lever l'exception: retourner la réponse brute et l'erreur
+            result = {"raw_response": response, "parse_error": str(e)}
+
         if not result:
             result = {"raw_response": response}
         
         # Post-traitement: valider et ajuster la stratégie selon le budget
-        if isinstance(result, dict):
-            # Si budget low et type_sauvegarde est "complete" avec fréquence élevée, suggérer incrémental
+        # S'assurer que result est un dict et préremplir les champs attendus
+        if not isinstance(result, dict):
+            result = {"raw_response": str(result)}
+
+        # Champs par défaut pour éviter les KeyError dans le dashboard
+        defaults = {
+            "type_sauvegarde": "N/A",
+            "frequence": "N/A",
+            "retention_jours": "N/A",
+            "emplacement": "N/A",
+            "cout_estime": "N/A"
+        }
+        for k, v in defaults.items():
+            result.setdefault(k, v)
+
+        # Si budget low et type_sauvegarde est "complete" avec fréquence élevée, suggérer incrémental
+        try:
             if budget == "low" and result.get("type_sauvegarde") == "complete":
                 if self._parse_frequency_to_hours(result.get("frequence", "")) < 24:
                     result["type_sauvegarde"] = "incrementale"
                     result["frequence"] = "daily"
                     result["note"] = "Ajusté à incrémental pour budget 'low'"
-            
-            # Générer le script RMAN si possible
-            if "type_sauvegarde" in result:
+        except Exception:
+            # Ignorer les erreurs de post-traitement et laisser les valeurs par défaut
+            pass
+
+        # Générer le script RMAN si possible (si type_sauvegarde valide)
+        try:
+            if result.get("type_sauvegarde") and result.get("type_sauvegarde") != "N/A":
                 result["rman_script"] = self._generate_rman_script(result)
+        except Exception:
+            # Ne pas planter si génération échoue
+            result.setdefault("rman_script", "")
         
         return result
     

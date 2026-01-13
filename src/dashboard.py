@@ -22,6 +22,141 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+def _inject_modern_css():
+    """Injecte un thème moderne type SaaS cybersécurité sans toucher à la logique métier."""
+    st.markdown(
+        """
+        <style>
+        /* Fond global sombre, typé outil de cybersécurité */
+        .stApp {
+            background: radial-gradient(circle at top left, #111827 0, #020617 55%, #000000 100%);
+            color: #e5e7eb;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        /* Titres principaux */
+        .oracle-section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .oracle-section-subtitle {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Cartes KPI */
+        .kpi-card {
+            background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(30,64,175,0.85));
+            border-radius: 0.9rem;
+            padding: 0.9rem 1.1rem;
+            border: 1px solid rgba(148,163,184,0.35);
+            box-shadow: 0 18px 45px rgba(0,0,0,0.55);
+        }
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 0.25rem;
+        }
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .kpi-trend {
+            font-size: 0.8rem;
+            color: #22c55e;
+        }
+
+        /* Jauge de score (barre Streamlit customisée) */
+        .stProgress > div > div {
+            background-image: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+        }
+
+        /* Badges de sévérité anomalies */
+        .sev-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.12rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .sev-critical {
+            background: rgba(248,113,113,0.12);
+            color: #fca5a5;
+            border: 1px solid rgba(248,113,113,0.6);
+        }
+        .sev-high {
+            background: rgba(251,146,60,0.12);
+            color: #fdba74;
+            border: 1px solid rgba(251,146,60,0.6);
+        }
+        .sev-medium {
+            background: rgba(250,204,21,0.12);
+            color: #facc15;
+            border: 1px solid rgba(250,204,21,0.6);
+        }
+        .sev-normal {
+            background: rgba(34,197,94,0.12);
+            color: #4ade80;
+            border: 1px solid rgba(34,197,94,0.6);
+        }
+
+        /* Cartes d'anomalies / recommandations SQL */
+        .oracle-card {
+            background: rgba(15,23,42,0.96);
+            border-radius: 0.9rem;
+            padding: 0.85rem 1.0rem;
+            border: 1px solid rgba(55,65,81,0.8);
+            box-shadow: 0 18px 40px rgba(15,23,42,0.9);
+            margin-bottom: 0.85rem;
+        }
+        .oracle-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.35rem;
+        }
+        .oracle-card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .oracle-card-meta {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        .oracle-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.05rem 0.6rem;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.8);
+            font-size: 0.7rem;
+            color: #e5e7eb;
+        }
+
+        /* Zone chatbot */
+        .chat-surface {
+            background: radial-gradient(circle at top left, #020617 0, #020617 40%, #000000 100%);
+            border-radius: 1rem;
+            border: 1px solid rgba(55,65,81,0.9);
+            padding: 0.75rem 1rem;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+_inject_modern_css()
+
 # Initialisation des composants
 @st.cache_resource
 def init_components():
@@ -118,8 +253,14 @@ with st.sidebar:
 
 # Page Accueil
 if page == "🏠 Accueil":
-    st.title("🏠 Tableau de Bord")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>🏠 Tableau de Bord Oracle</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Vue unifiée des risques, performances, anomalies et sauvegardes.</div>",
+        unsafe_allow_html=True,
+    )
     
     # Statut global - Charger depuis les rapports si disponibles
     col1, col2, col3, col4 = st.columns(4)
@@ -135,9 +276,6 @@ if page == "🏠 Accueil":
         except:
             pass
     
-    with col1:
-        st.metric("Score Sécurité", f"{security_score:.0f}", "↑ 5" if security_score >= 70 else "↓")
-    
     # Requêtes lentes
     slow_queries = 12
     query_report_path = os.path.join("data", "query_optimization_report.json")
@@ -149,9 +287,6 @@ if page == "🏠 Accueil":
                     slow_queries = len(query_report)
         except:
             pass
-    
-    with col2:
-        st.metric("Requêtes Lentes", str(slow_queries), "↓ 3")
     
     # Anomalies détectées
     anomalies_count = 0
@@ -165,12 +300,63 @@ if page == "🏠 Accueil":
                     anomalies_count = summary.get("suspect", 0) + summary.get("critique", 0)
         except:
             pass
-    
+
+    # Dernier backup (statique pour la démo)
+    last_backup_label = "Il y a 2h"
+
+    # Textes de tendance calculés en Python (évite les ternaires dans les f-strings)
+    trend_security = "✅ Stable" if security_score >= 70 else "⚠️ À surveiller"
+    trend_queries = "📉 Sous contrôle" if slow_queries <= 15 else "⚠️ À optimiser"
+    trend_anomalies = "✅ Rien de critique" if anomalies_count == 0 else "🚨 Vérifier immédiatement"
+
+    # Cartes KPI modernes
+    with col1:
+        st.markdown(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">Score Sécurité</div>
+                <div class="kpi-value">{security_score:.0f}</div>
+                <div class="kpi-trend">{trend_security}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    with col2:
+        st.markdown(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">Requêtes Lentes</div>
+                <div class="kpi-value">{slow_queries}</div>
+                <div class="kpi-trend">{trend_queries}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
     with col3:
-        st.metric("Anomalies Détectées", str(anomalies_count), "⚠️" if anomalies_count > 0 else "✅")
-    
+        st.markdown(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">Anomalies</div>
+                <div class="kpi-value">{anomalies_count}</div>
+                <div class="kpi-trend">{trend_anomalies}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
     with col4:
-        st.metric("Dernier Backup", "Il y a 2h", "✅")
+        st.markdown(
+            f"""
+            <div class="kpi-card">
+                <div class="kpi-label">Dernier Backup</div>
+                <div class="kpi-value">{last_backup_label}</div>
+                <div class="kpi-trend">✅ Plan OK</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
     
     st.markdown("---")
     
@@ -281,8 +467,14 @@ if page == "🏠 Accueil":
 
 # Page Sécurité
 elif page == "🔒 Sécurité":
-    st.title("🔒 Audit de Sécurité")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>🔒 Audit de Sécurité</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Suivi du score global et des principaux risques Oracle.</div>",
+        unsafe_allow_html=True,
+    )
     
     if st.button("🔍 Lancer l'audit de sécurité", type="primary"):
         with st.spinner("Analyse en cours..."):
@@ -302,11 +494,9 @@ elif page == "🔒 Sécurité":
                     st.error(f"❌ Erreur lors de l'audit: {error_msg}")
                     st.stop()
             
-            # Afficher le score
+            # Afficher le score sous forme de jauge
             score = report.get("global_score", 50)
             st.metric("Score de Sécurité", f"{score:.1f}/100")
-            
-            # Barre de progression
             st.progress(score / 100)
             
             # Risques
@@ -352,8 +542,14 @@ elif page == "🔒 Sécurité":
 
 # Page Performance
 elif page == "⚡ Performance":
-    st.title("⚡ Optimisation de Requêtes")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>⚡ Performance SQL</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Analyse des requêtes lentes et recommandations d’optimisation.</div>",
+        unsafe_allow_html=True,
+    )
     
     if st.button("🔍 Analyser les requêtes lentes", type="primary"):
         with st.spinner("Analyse en cours..."):
@@ -375,7 +571,20 @@ elif page == "⚡ Performance":
             
             st.subheader("📊 Requêtes Analysées")
             for item in report[:5]:
-                st.markdown(f"### SQL_ID: {item.get('sql_id', 'N/A')[:20]}")
+                sql_id = (item.get('sql_id', 'N/A') or 'N/A')[:20]
+                source_label = item.get('source_label', 'Analyse Oracle')
+                st.markdown(
+                    f"""
+                    <div class="oracle-card">
+                        <div class="oracle-card-header">
+                            <div class="oracle-card-title">SQL_ID: {sql_id}</div>
+                            <span class="oracle-pill">{source_label}</span>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
                 st.code(item.get('sql_text', '')[:200], language="sql")
                 
                 analysis = item.get('analysis', {})
@@ -410,18 +619,21 @@ elif page == "⚡ Performance":
 
 # Page Anomalies
 elif page == "🔍 Anomalies":
-    st.title("🔍 Détection d'Anomalies")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>🔍 Détection d’Anomalies</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Surveillance continue des logs d’audit Oracle.</div>",
+        unsafe_allow_html=True,
+    )
     
     if st.button("🔍 Analyser les logs d'audit", type="primary"):
         with st.spinner("Analyse en cours... Cela peut prendre quelques secondes."):
             try:
-                report_path = os.path.join("data", "anomaly_detection_report.json")
-                if os.path.exists(report_path):
-                    with open(report_path, 'r', encoding='utf-8') as f:
-                        report = json.load(f)
-                else:
-                    report = _cached_anomaly_detection(limit=70)
+                # Toujours recalculer le rapport pour prendre en compte les nouveaux logs
+                # et écraser l'ancien fichier anomaly_detection_report.json
+                report = _cached_anomaly_detection(limit=70)
                 
                 if not report or report == {}:
                     st.error("❌ Erreur: Impossible de générer le rapport. Vérifiez que synthetic_logs.json existe.")
@@ -467,20 +679,33 @@ elif page == "🔍 Anomalies":
                                 justification = json.dumps(justification, indent=2)
                             elif not isinstance(justification, str):
                                 justification = str(justification)
-                            
-                            color = "🔴" if classification == "critique" else "🟠"
-                            st.markdown(f"{color} **Anomalie {i}** ({classification.upper()})")
-                            st.markdown(f"**Timestamp**: {log_entry.get('timestamp', 'N/A')}")
-                            st.markdown(f"**Utilisateur**: {log_entry.get('username', 'N/A')}")
-                            st.markdown(f"**Action**: {log_entry.get('action', 'N/A')} sur {log_entry.get('object', 'N/A')}")
-                            
+
+                            sev_class = "sev-badge sev-critical" if classification == "critique" else "sev-badge sev-high"
+                            timestamp = log_entry.get('timestamp', 'N/A')
+                            username = log_entry.get('username', 'N/A')
+                            action = log_entry.get('action', 'N/A')
+                            obj = log_entry.get('object', 'N/A')
+
+                            st.markdown(
+                                f"""
+                                <div class="oracle-card">
+                                    <div class="oracle-card-header">
+                                        <div class="oracle-card-title">Anomalie {i}</div>
+                                        <span class="{sev_class}">{classification.upper()}</span>
+                                    </div>
+                                    <div class="oracle-card-meta">
+                                        {timestamp} · {username} · {action} sur {obj}
+                                    </div>
+                                    <div style="margin-top:0.4rem;font-size:0.85rem;">{justification[:260]}...</div>
+                                </div>
+                                """,
+                                unsafe_allow_html=True,
+                            )
+
                             # Afficher le SQL si disponible
                             if log_entry.get('sql_text'):
                                 with st.expander("Voir le SQL"):
                                     st.code(log_entry.get('sql_text', ''), language="sql")
-                            
-                            st.markdown(f"**Justification**: {justification[:300]}...")
-                            st.markdown("---")
                     else:
                         st.success("✅ Aucune anomalie détectée dans les logs analysés")
                 
@@ -544,8 +769,14 @@ elif page == "🔍 Anomalies":
 
 # Page Sauvegardes
 elif page == "💾 Sauvegardes":
-    st.title("💾 Gestion des Sauvegardes")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>💾 Gestion des Sauvegardes</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Stratégies de protection des données et guides de récupération.</div>",
+        unsafe_allow_html=True,
+    )
     
     # Dernier backup
     st.subheader("📅 Dernier Backup")
@@ -618,10 +849,11 @@ elif page == "💾 Sauvegardes":
                     mime="text/plain"
                 )
         
-        # Afficher les détails complets en expander
-        with st.expander("📋 Détails complets de la stratégie"):
-            st.json(strategy)
-    
+        # Correction : afficher la réponse brute du LLM si la stratégie est incomplète
+        if any(strategy.get(k, "N/A") == "N/A" for k in ["type_sauvegarde", "frequence", "retention_jours", "cout_estime"]):
+            st.warning("⚠️ La stratégie générée est incomplète. Voici la réponse brute du LLM :")
+            st.json(strategy.get("raw_response", strategy))
+
     # Plan de récupération
     st.subheader("🔄 Guide de Récupération")
     recovery_scenario = st.selectbox(
@@ -733,8 +965,14 @@ elif page == "💾 Sauvegardes":
 
 # Page Chatbot
 elif page == "💬 Chatbot":
-    st.title("💬 Chatbot IA - Assistant Oracle")
-    st.markdown("---")
+    st.markdown(
+        "<div class='oracle-section-title'>💬 Chatbot IA Oracle</div>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        "<div class='oracle-section-subtitle'>Assistant conversationnel pour vos questions DBA et sécurité.</div>",
+        unsafe_allow_html=True,
+    )
     
     # Initialiser l'historique
     if "messages" not in st.session_state:
@@ -809,5 +1047,5 @@ elif page == "💬 Chatbot":
 
 # Footer
 st.markdown("---")
-st.markdown("🔷 Oracle AI Platform v1.0 | Développé avec Streamlit & LLM")
+st.markdown("🔷 Oracle AI Platform v1.0")
 

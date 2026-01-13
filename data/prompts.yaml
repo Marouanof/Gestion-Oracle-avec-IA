@@ -113,7 +113,7 @@ anomaly_sequence:
 
 # Module 7: Plans de Sauvegarde
 backup_recommend:
-  system: "Tu es un expert en sauvegarde Oracle. Recommande une stratégie de sauvegarde optimale."
+  system: "Tu es un expert en sauvegarde Oracle. Réponds uniquement par un bloc JSON bien formé, sans retour à la ligne avant ou après, sans commentaire, et sans texte explicatif. Vérifie que le JSON est valide avant de répondre. Si tu n'as pas assez d'informations, remplis les champs avec une valeur par défaut ou 'N/A'."
   user: |
     Contraintes:
     - RPO (Recovery Point Objective): {rpo}
@@ -122,14 +122,9 @@ backup_recommend:
     - Taille base: {db_size}
     - Volume transactions: {txn_volume}
     - Criticité: {criticality}
-    
-    Recommande une stratégie. Réponds en JSON:
-    - type_sauvegarde: "complete" | "incrementale" | "differentielle"
-    - frequence: "..."
-    - retention_jours: ...
-    - emplacement: "..."
-    - cout_estime: "..."
-    - script_rman: "..."
+
+    Recommande une stratégie. Réponds uniquement en JSON, sans aucune explication, sans retour à la ligne avant/après :
+    {"type_sauvegarde": "complete" | "incrementale" | "differentielle", "frequence": "...", "retention_jours": ..., "emplacement": "...", "cout_estime": "...", "script_rman": "..."}
 
 # Module 8: Restauration
 recovery_full:

@@ -84,17 +84,46 @@ class RecoveryGuide:
     def _validate_oracle_commands(self, playbook: Dict) -> Dict:
         """Valide et corrige les commandes Oracle dans le playbook"""
         if "etapes" in playbook and isinstance(playbook["etapes"], list):
-            for etape in playbook["etapes"]:
-                if isinstance(etape, dict) and "commande" in etape:
-                    cmd = etape["commande"]
-                    # Vérifier que les commandes RMAN se terminent par ';'
-                    if "RESTORE" in cmd.upper() or "RECOVER" in cmd.upper() or "BACKUP" in cmd.upper():
-                        if not cmd.strip().endswith(';'):
-                            etape["commande"] = cmd.rstrip() + ";"
-                    # Vérifier que les commandes ALTER DATABASE sont correctes
-                    if "ALTER DATABASE" in cmd.upper():
-                        if not cmd.strip().endswith(';'):
-                            etape["commande"] = cmd.rstrip() + ";"
+            # Normaliser les étapes: s'assurer des numéros séquentiels et des champs obligatoires
+            for idx, etape in enumerate(playbook["etapes"]):
+                if not isinstance(etape, dict):
+                    # remplacer par une étape minimale
+                    playbook["etapes"][idx] = {
+                        "numero": idx + 1,
+                        "description": "Étape générée automatiquement (contenu invalide)",
+                        "commande": "",
+                        "validation": "N/A"
+                    }
+                    continue
+
+                # numéro
+                if "numero" not in etape or not isinstance(etape.get("numero"), int):
+                    etape["numero"] = idx + 1
+
+                # description
+                if "description" not in etape:
+                    etape["description"] = etape.get("description", "Aucune description fournie")
+
+                # validation
+                if "validation" not in etape:
+                    etape["validation"] = etape.get("validation", "Vérifier manuellement après exécution")
+
+                # corriger la/les commandes: s'assurer que chaque instruction se termine par ';'
+                if "commande" in etape and isinstance(etape["commande"], str):
+                    cmd = etape["commande"].strip()
+                    if cmd:
+                        lines = cmd.splitlines()
+                        cleaned_lines = []
+                        for line in lines:
+                            s = line.strip()
+                            if not s:
+                                continue
+                            if not s.endswith(";"):
+                                s = s + ";"
+                            cleaned_lines.append(s)
+                        etape["commande"] = "\n".join(cleaned_lines)
+                    else:
+                        etape["commande"] = ""
         return playbook
     
     def generate_recovery_playbook(self, scenario: str, **kwargs) -> Dict:

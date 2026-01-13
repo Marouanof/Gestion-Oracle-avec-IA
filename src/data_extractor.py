@@ -140,19 +140,50 @@ class OracleDataExtractor:
         """Extrait les plans d'exécution depuis Oracle ou fichiers mock"""
         if not self.config.USE_MOCK_DATA and self.connection:
             try:
+                # Récupérer les plans complets (OPERATION, COST, CARDINALITY...)
+                # et filtrer fortement les schémas/SQL internes Oracle pour avoir
+                # des requêtes "métier" plus pertinentes.
                 query = """
-                SELECT * FROM (
-                    SELECT SQL_ID, SQL_TEXT, EXECUTIONS, ELAPSED_TIME, CPU_TIME, 
-                           BUFFER_GETS, DISK_READS, 'V$SQL' as SOURCE
-                    FROM V$SQL 
-                    WHERE PARSING_SCHEMA_NAME NOT IN ('SYS', 'SYSTEM', 'DBSNMP', 'ORDSYS', 'MDSYS')
-                    AND SQL_TEXT NOT LIKE 'SELECT % FROM V$%'
-                    AND SQL_TEXT NOT LIKE '%dba_tab_statistics%'
-                    AND SQL_TEXT NOT LIKE '%dba_ind_statistics%'
-                    AND SQL_TEXT NOT LIKE '%dbms_aqadm_sys%'
-                    AND SQL_TEXT NOT LIKE '%/* Oracle Internal SQL */%'
-                    ORDER BY ELAPSED_TIME DESC
-                ) FETCH FIRST :1 ROWS ONLY
+                SELECT *
+                FROM (
+                    SELECT 
+                        s.SQL_ID,
+                        s.SQL_TEXT,
+                        s.EXECUTIONS,
+                        s.ELAPSED_TIME,
+                        s.CPU_TIME,
+                        s.BUFFER_GETS,
+                        s.DISK_READS,
+                        p.OPERATION,
+                        p.OPTIONS,
+                        p.OBJECT_NAME,
+                        p.COST,
+                        p.CARDINALITY,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY s.SQL_ID 
+                            ORDER BY p.ID
+                        ) AS STEP_ORDER,
+                        DENSE_RANK() OVER (
+                            ORDER BY s.ELAPSED_TIME DESC
+                        ) AS SQL_RANK
+                    FROM V$SQL s
+                    JOIN V$SQL_PLAN p 
+                        ON s.SQL_ID = p.SQL_ID 
+                       AND s.CHILD_NUMBER = p.CHILD_NUMBER
+                    WHERE s.PARSING_SCHEMA_NAME NOT IN (
+                              'SYS','SYSTEM','DBSNMP','ORDSYS','MDSYS',
+                              'DVSYS','AUDSYS','XDB','GSMADMIN_INTERNAL',
+                              'OUTLN','SYSBACKUP','SYSRAC'
+                          )
+                      AND s.SQL_TEXT NOT LIKE 'SELECT % FROM V$%'
+                      AND s.SQL_TEXT NOT LIKE '%DBA_TAB_STATISTICS%'
+                      AND s.SQL_TEXT NOT LIKE '%DBA_IND_STATISTICS%'
+                      AND s.SQL_TEXT NOT LIKE '%DBMS_AQADM_SYS%'
+                      AND s.SQL_TEXT NOT LIKE '%/* Oracle Internal SQL */%'
+                      AND s.ELAPSED_TIME > 0
+                )
+                WHERE SQL_RANK <= :1
+                ORDER BY SQL_RANK, STEP_ORDER
                 """
                 return self._query_to_df(query, [limit])
             except Exception as e:
@@ -272,11 +303,15 @@ class OracleDataExtractor:
                        s.BUFFER_GETS, s.DISK_READS, s.ROWS_PROCESSED,
                        s.PARSING_SCHEMA_NAME as SCHEMA
                 FROM V$SQLAREA s
-                WHERE s.PARSING_SCHEMA_NAME NOT IN ('SYS', 'SYSTEM', 'DBSNMP', 'ORDSYS', 'MDSYS')
+                WHERE s.PARSING_SCHEMA_NAME NOT IN (
+                          'SYS','SYSTEM','DBSNMP','ORDSYS','MDSYS',
+                          'DVSYS','AUDSYS','XDB','GSMADMIN_INTERNAL',
+                          'OUTLN','SYSBACKUP','SYSRAC'
+                      )
                 AND s.SQL_TEXT NOT LIKE 'SELECT % FROM V$%'
-                AND s.SQL_TEXT NOT LIKE '%dba_tab_statistics%'
-                AND s.SQL_TEXT NOT LIKE '%dba_ind_statistics%'
-                AND s.SQL_TEXT NOT LIKE '%dbms_aqadm_sys%'
+                AND s.SQL_TEXT NOT LIKE '%DBA_TAB_STATISTICS%'
+                AND s.SQL_TEXT NOT LIKE '%DBA_IND_STATISTICS%'
+                AND s.SQL_TEXT NOT LIKE '%DBMS_AQADM_SYS%'
                 AND s.SQL_TEXT NOT LIKE '%/* Oracle Internal SQL */%'
                 ORDER BY s.ELAPSED_TIME DESC
                 FETCH FIRST 50 ROWS ONLY

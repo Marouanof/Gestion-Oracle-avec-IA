@@ -54,9 +54,61 @@ class QueryOptimizer:
         if df.empty:
             print("⚠️  Aucune donnée disponible")
             return []
-        
+
+        results: List[Dict] = []
+
+        # Ajouter quelques exemples de requêtes simples et pédagogiques en tête de rapport
+        demo_queries = [
+            {
+                "sql_id": "DEMO_SIMPLE_SELECT",
+                "sql_text": "SELECT * FROM EMPLOYEES WHERE DEPARTMENT_ID = :dept_id",
+                "plan": "TABLE ACCESS FULL EMPLOYEES (Cost: 1200, Cardinality: 50000)",
+                "executions": 25,
+                "elapsed_time": 2_500_000,
+                "cpu_time": 1_200_000,
+                "buffer_gets": 15_000,
+                "disk_reads": 800,
+            },
+            {
+                "sql_id": "DEMO_UPDATE",
+                "sql_text": "UPDATE ORDERS SET STATUS = 'CANCELLED' WHERE ORDER_DATE < SYSDATE - 30",
+                "plan": "TABLE ACCESS FULL ORDERS (Cost: 2500, Cardinality: 100000)",
+                "executions": 5,
+                "elapsed_time": 4_000_000,
+                "cpu_time": 2_000_000,
+                "buffer_gets": 30_000,
+                "disk_reads": 2_000,
+            },
+            {
+                "sql_id": "DEMO_AGGREGATE",
+                "sql_text": "SELECT COUNT(*) FROM SALES WHERE SALE_DATE > SYSDATE - 7",
+                "plan": "INDEX RANGE SCAN IDX_SALES_DATE (Cost: 300, Cardinality: 5000)\nSORT AGGREGATE (Cost: 10, Cardinality: 1)",
+                "executions": 50,
+                "elapsed_time": 1_000_000,
+                "cpu_time": 500_000,
+                "buffer_gets": 5_000,
+                "disk_reads": 200,
+            },
+        ]
+
+        for demo in demo_queries:
+            print(f"  📊 Analyse démo: {demo['sql_id']}...")
+            analysis = self.analyze_query_plan(demo["sql_text"][:500], demo["plan"][:1000])
+            optimization = self.optimize_query(demo["sql_text"][:500], demo["plan"][:1000])
+            results.append({
+                "sql_id": demo["sql_id"],
+                "sql_text": demo["sql_text"][:200],
+                "executions": demo["executions"],
+                "elapsed_time": demo["elapsed_time"],
+                "cpu_time": demo["cpu_time"],
+                "buffer_gets": demo["buffer_gets"],
+                "disk_reads": demo["disk_reads"],
+                "analysis": analysis,
+                "optimization": optimization,
+            })
+
+        # Puis ajouter les vraies requêtes lentes issues d'Oracle / des CSV
         # Grouper par SQL_ID pour avoir requête + plan
-        results = []
         sql_ids = df['SQL_ID'].unique()[:limit]
         
         for sql_id in sql_ids:
