@@ -1,4 +1,4 @@
-# DB_Projet
+# Gestion_Oracle_DB
 
 > **Projet académique réalisé à la Faculté des Sciences et Techniques de Tanger (FSTT), dans le cadre du cycle d'ingénieur LSI.**
 
