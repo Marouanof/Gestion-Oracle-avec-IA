@@ -82,6 +82,3 @@ Ce projet est une plateforme d'analyse, d'audit et d'optimisation de bases de do
 
 Les contributions sont les bienvenues ! Merci de suivre les conventions de code et d'ajouter des tests pour toute nouvelle fonctionnalité.
 
-## Licence
-
-Ce projet est sous licence MIT.
