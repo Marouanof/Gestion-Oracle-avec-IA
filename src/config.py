@@ -21,7 +21,7 @@ class Config:
     LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
     GROQ_API_KEYS = [k.strip() for k in os.getenv("GROQ_API_KEY", "").split(",") if k.strip()]
     GROQ_API_KEY = GROQ_API_KEYS[0] if GROQ_API_KEYS else ""
-    GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    GROQ_MODEL = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama2")
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")

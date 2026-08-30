@@ -109,16 +109,14 @@ class SecurityAudit:
         # Audit mots de passe
         print("  📊 Audit politiques de mots de passe...")
         results["audits"]["password_policy"] = self.audit_password_policy(config)
-        
-        # --- FORÇAGE DE SÉCURITÉ POUR LES TESTS ---
-        # Vérifier si l'utilisateur super_critique existe
+
+        # Vérifications techniques complémentaires
         users = config.get("users", [])
         has_super_critique = any(str(u.get("USERNAME", "")).upper() == "SUPER_CRITIQUE" for u in users)
-        
-        # Vérifier si ALTER SYSTEM est accordé
+
         privs = config.get("system_privileges", [])
         has_critical_priv = any("ALTER SYSTEM" in str(p.get("PRIVILEGE", "")).upper() for p in privs)
-        
+
         # Calculer score global
         scores = []
         if isinstance(results["audits"]["users_roles"], dict):

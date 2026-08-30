@@ -1,11 +1,27 @@
 #!/usr/bin/env python
-"""Script de démarrage rapide pour la plateforme Oracle AI"""
+"""Script de demarrage rapide pour la plateforme Oracle AI"""
 import sys
 import os
 import subprocess
 
 # On s'assure que le dossier racine est dans le chemin de recherche Python
 sys.path.append(os.path.abspath(os.path.dirname(__file__)))
+
+# La console Windows (cp1252) ne supporte pas les emojis des messages.
+# On force l'encodage UTF-8 pour eviter les UnicodeEncodeError.
+for stream in (sys.stdout, sys.stderr):
+    try:
+        stream.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _base_env():
+    """Environnement de lancement pour les sous-processus (UTF-8 requis)."""
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONPATH"] = os.path.abspath(os.path.dirname(__file__))
+    return env
 
 def main():
     """Point d'entrée principal"""
@@ -24,19 +40,16 @@ def main():
     
     command = sys.argv[1].lower()
     
-    # --- LOGIQUE DU DASHBOARD (CORRIGÉE) ---
+    # --- LOGIQUE DU DASHBOARD ---
     if command == "dashboard":
-        print("🚀 Lancement du dashboard Streamlit...")
-        
-        # On prépare l'environnement pour que Streamlit trouve le module 'src'
-        env = os.environ.copy()
-        env["PYTHONPATH"] = os.path.abspath(os.path.dirname(__file__))
-        
+        print(" Lancement du dashboard Streamlit...")
         try:
-            # Utilisation de subprocess pour injecter l'environnement
-            subprocess.run(["streamlit", "run", "src/dashboard.py"], env=env)
+            subprocess.run(
+                [sys.executable, "-m", "streamlit", "run", "src/dashboard.py"],
+                env=_base_env(),
+            )
         except KeyboardInterrupt:
-            print("\n👋 Dashboard arrêté.")
+            print("\n Dashboard arrete.")
     
     # --- INITIALISATION RAG ---
     elif command == "setup":
@@ -47,8 +60,8 @@ def main():
     
     # --- TESTS ---
     elif command == "test":
-        print("🧪 Lancement des tests...")
-        subprocess.run(["pytest", "tests/", "-v"])
+        print(" Lancement des tests...")
+        subprocess.run([sys.executable, "-m", "pytest", "tests/", "-v"], env=_base_env())
     
     # --- EXTRACTION ---
     elif command == "extract":

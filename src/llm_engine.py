@@ -170,7 +170,7 @@ class LLMEngine:
                 messages.append({"role": "user", "content": prompt})
                 
                 response = self.groq_client.chat.completions.create(
-                    model="llama-3.3-70b-versatile",
+                    model=self.config.GROQ_MODEL,
                     messages=messages,
                     temperature=0.7,
                     max_tokens=2000

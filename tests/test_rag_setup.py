@@ -12,6 +12,7 @@ def test_rag_setup_initialization():
     rag = RAGSetup()
     assert rag is not None
 
+@pytest.mark.slow
 def test_rag_retrieve_context():
     """Test la récupération de contexte"""
     rag = RAGSetup()
@@ -28,6 +29,7 @@ def test_rag_load_documents():
     assert documents is not None
     assert len(documents) >= 15  # Au moins 15 documents
 
+@pytest.mark.slow
 def test_rag_setup_complete():
     """Test la configuration complète"""
     rag = RAGSetup()

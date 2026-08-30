@@ -34,7 +34,13 @@ class RAGSetup:
         
         # Initialiser le modèle d'embedding (local, gratuit)
         print("📚 Chargement du modèle d'embedding...")
-        self.embedder = SentenceTransformer('all-MiniLM-L6-v2')
+        try:
+            # Si le modèle est déjà en cache local, pas de requête réseau
+            self.embedder = SentenceTransformer('all-MiniLM-L6-v2', local_files_only=True)
+        except Exception:
+            # Sinon téléchargement depuis HuggingFace (une seule fois)
+            print("… Modèle non trouvé en cache, téléchargement depuis HuggingFace...")
+            self.embedder = SentenceTransformer('all-MiniLM-L6-v2')
         print("✅ Modèle d'embedding chargé")
         
     def load_oracle_documents(self) -> List[Dict]:
